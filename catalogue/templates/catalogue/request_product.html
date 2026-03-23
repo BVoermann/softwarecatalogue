@@ -1,0 +1,60 @@
+{% extends 'catalogue/base.html' %}
+{% block title %}Software anfragen{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'software_list' %}" class="back-link">
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="15 18 9 12 15 6"/>
+  </svg>
+  Zurück zum Katalog
+</a>
+
+<div class="form-card">
+
+  <!-- Icon -->
+  <div style="width:52px;height:52px;background:var(--red-light);border-radius:var(--radius-l);
+              display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+         viewBox="0 0 24 24" fill="none" stroke="var(--red)"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+  </div>
+
+  <h1 class="form-card-title">Software anfragen</h1>
+  <p class="form-card-desc">
+    Sie vermissen eine Software im Katalog? Tragen Sie den Produktnamen ein –
+    Ihre Anfrage wird an die zuständigen Mitarbeiter/innen weitergeleitet und intern erfasst.
+  </p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+      {{ form.name }}
+      {% if form.name.errors %}
+        <p class="form-error">{{ form.name.errors.0 }}</p>
+      {% endif %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+        Anfrage senden
+      </button>
+      <a href="{% url 'software_list' %}" class="btn btn-ghost">Abbrechen</a>
+    </div>
+  </form>
+
+</div>
+
+{% endblock %}

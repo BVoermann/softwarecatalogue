@@ -1,0 +1,212 @@
+{% extends 'catalogue/base.html' %}
+{% block title %}Softwarekatalog{% endblock %}
+
+{% block content %}
+
+<!-- ── Page header ─────────────────────────────── -->
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Softwarekatalog</h1>
+    <p class="page-subtitle">Lizenzierte und verfügbare Software an der Hochschule Bochum</p>
+  </div>
+  <a href="{% url 'request_product' %}" class="btn btn-primary">
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2.5"
+         stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    Anfrage stellen
+  </a>
+</div>
+
+<!-- ── Controls bar ────────────────────────────── -->
+<div class="controls-bar">
+  <!--
+    Single form: text input + selects share the same form, so submitting
+    in any way (button click or onchange) sends all values together.
+  -->
+  <form method="get" action="" id="filter-form">
+
+    <!-- Search -->
+    <div class="search-row">
+      <div class="search-wrapper">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="17" height="17"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          name="q"
+          value="{{ q }}"
+          placeholder="Software, Hersteller oder Beschreibung suchen …"
+          class="search-input"
+          autocomplete="off"
+        />
+      </div>
+      <button type="submit" class="btn btn-primary">Suchen</button>
+      {% if q or nutzen_filter or berechtigt_filter %}
+        <a href="{% url 'software_list' %}" class="btn btn-ghost">Zurücksetzen</a>
+      {% endif %}
+    </div>
+
+    <!-- Filters (onchange auto-submits, carries text input value too) -->
+    <div class="filter-row">
+      <span class="filter-label">Filter:</span>
+
+      <select name="nutzen"
+              class="filter-select{% if nutzen_filter %} active{% endif %}"
+              onchange="document.getElementById('filter-form').submit()">
+        <option value="">Alle Nutzen</option>
+        {% for value, label in nutzen_choices %}
+          <option value="{{ value }}"{% if nutzen_filter == value %} selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <select name="nutzungsberechtigt"
+              class="filter-select{% if berechtigt_filter %} active{% endif %}"
+              onchange="document.getElementById('filter-form').submit()">
+        <option value="">Alle Nutzungsberechtigten</option>
+        {% for value, label in berechtigt_choices %}
+          <option value="{{ value }}"{% if berechtigt_filter == value %} selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+  </form>
+
+  <!-- Active filter chips (outside the form; use pre-built URLs) -->
+  {% if q or nutzen_filter or berechtigt_filter %}
+  <div class="active-filters">
+    <span class="active-filters-label">Aktiv:</span>
+
+    {% if q %}
+    <a href="{{ clear_q_url }}" class="chip">
+      Suche: „{{ q }}"
+      <span class="chip-x">×</span>
+    </a>
+    {% endif %}
+
+    {% if nutzen_filter %}
+    <a href="{{ clear_nutzen_url }}" class="chip">
+      Nutzen: {{ nutzen_label }}
+      <span class="chip-x">×</span>
+    </a>
+    {% endif %}
+
+    {% if berechtigt_filter %}
+    <a href="{{ clear_berechtigt_url }}" class="chip">
+      Berechtigt: {{ berechtigt_label }}
+      <span class="chip-x">×</span>
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── Results count ───────────────────────────── -->
+<p class="results-info">
+  {% if total_count == 1 %}1 Eintrag gefunden
+  {% else %}{{ total_count }} Einträge gefunden{% endif %}
+</p>
+
+<!-- ── Table / Empty state ─────────────────────── -->
+{% if software_list %}
+<div class="table-wrapper">
+  <table class="software-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Hersteller</th>
+        <th>Beschreibung</th>
+        <th>Nutzen</th>
+        <th>Nutzungsberechtigt</th>
+        <th>Link</th>
+        <th>Support</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sw in software_list %}
+      <tr>
+        <td class="cell-name">{{ sw.name }}</td>
+        <td>{{ sw.hersteller }}</td>
+        <td class="cell-desc" title="{{ sw.beschreibung }}">
+          {{ sw.beschreibung|truncatechars:110 }}
+        </td>
+        <td>
+          <div class="badge-group">
+            {% for opt in sw.nutzen.all %}
+              <span class="badge badge-nutzen">{{ opt.label }}</span>
+            {% empty %}
+              <span style="color:var(--border)">—</span>
+            {% endfor %}
+          </div>
+        </td>
+        <td>
+          <div class="badge-group">
+            {% for opt in sw.nutzungsberechtigt.all %}
+              <span class="badge badge-berechtigt">{{ opt.label }}</span>
+            {% empty %}
+              <span style="color:var(--border)">—</span>
+            {% endfor %}
+          </div>
+        </td>
+        <td>
+          {% if sw.link %}
+          <a href="{{ sw.link }}" target="_blank" rel="noopener noreferrer" class="link-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            Link
+          </a>
+          {% endif %}
+        </td>
+        <td>
+          {% if sw.support %}
+          <a href="{{ sw.support }}" target="_blank" rel="noopener noreferrer" class="link-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            Support
+          </a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">
+    <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52"
+         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+      <line x1="8" y1="21" x2="16" y2="21"/>
+      <line x1="12" y1="17" x2="12" y2="21"/>
+    </svg>
+  </div>
+  <p class="empty-title">Keine Software gefunden</p>
+  <p class="empty-sub">
+    Versuchen Sie andere Suchbegriffe oder setzen Sie die Filter zurück.
+  </p>
+</div>
+{% endif %}
+
+{% endblock %}
