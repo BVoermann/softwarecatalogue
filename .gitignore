@@ -3,3 +3,4 @@ venv/
 .idea/
 Dockerfile
 docker-compose.yml
+softwarekatalog/settings.py

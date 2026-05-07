@@ -109,6 +109,13 @@ body {
   padding: 1.25rem 2rem;
   font-size: .8rem;
 }
+.site-footer a {
+  color: var(--gray);
+  text-decoration: underline;
+}
+.site-footer a:hover {
+  color: #fff;
+}
 
 /* ── Page header ───────────────────────────────────── */
 .page-header {
